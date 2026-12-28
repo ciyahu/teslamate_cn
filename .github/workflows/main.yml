@@ -2,6 +2,11 @@ name: "Build And Push Teslamate To Docker Hub"
 
 on:
   workflow_dispatch:
+    inputs:
+      promote_digest:
+        description: 'Tested teslamate2 SHA256 digest to publish to teslamate:latest (blank builds a test image)'
+        type: string
+        required: false
 
 env:
   DOCKER_REPO: ciyahu/teslamate2
@@ -9,7 +14,29 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
+  promote:
+    if: inputs.promote_digest != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Publish tested multi-platform image without rebuilding
+        env:
+          DIGEST: ${{ inputs.promote_digest }}
+        run: |
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || exit 1
+          if ! command -v skopeo >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y skopeo
+          fi
+          target=docker://docker.io/ciyahu/teslamate:latest
+          skopeo copy --all --preserve-digests "docker://docker.io/$DOCKER_REPO@$DIGEST" "$target"
+          test "sha256:$(skopeo inspect --raw "$target" | sha256sum | cut -d' ' -f1)" = "$DIGEST"
+
   build:
+    if: inputs.promote_digest == ''
     runs-on: ${{ matrix.runs_on }}
     strategy:
       fail-fast: false
