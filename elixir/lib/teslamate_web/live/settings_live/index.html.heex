@@ -5,6 +5,43 @@
   </ul>
 </nav>
 
+<.form
+  :let={f}
+  for={@global_settings.changeset}
+  id="map_settings"
+  as={:global_settings}
+  phx-change="change"
+>
+  <div class="columns is-mobile is-centered">
+    <div class="column">
+      <h2 class="title is-4">地图</h2>
+      <div class="field is-horizontal center-vertically">
+        <div class="field-label is-normal">
+          <%= label(f, :tencent_map_enabled, "地图", class: "label") %>
+        </div>
+        <div class="field-body">
+          <div class="field">
+            <div class="control">
+              <div class="select is-fullwidth">
+                <%= select(
+                  f,
+                  :tencent_map_enabled,
+                  [
+                    {"腾讯地图", true},
+                    {"高德地图", false}
+                  ],
+                  id: "global_settings_tencent_map_enabled"
+                ) %>
+              </div>
+            </div>
+            <p class="help is-danger"><%= error_tag(f, :tencent_map_enabled) %></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</.form>
+
 <%= if Enum.count(@car_settings) > 0 do %>
   <%= if Enum.count(@car_settings) > 1 do %>
     <div class="tabs is-centered is-boxed">
@@ -486,7 +523,16 @@
         <tr>
           <th align="right">{gettext("Version")}</th>
           <td>
-            {TeslaMate.Version.describe()}<strong>{if @update do
+            {TeslaMate.Version.describe()}
+            <button
+              id="show-release-notes"
+              type="button"
+              class="button is-text is-small ml-2"
+              phx-click="show_release_notes"
+              aria-haspopup="dialog"
+              aria-controls="release-notes-modal"
+            >更新说明</button>
+            <strong>{if @update do
               vsn =
                 link(@update,
                   to: "https://github.com/teslamate-org/teslamate/releases",
@@ -532,3 +578,58 @@
     </div>
   </div>
 <% end %>
+
+<div
+  id="release-notes-modal"
+  class={["modal modal-fade-scale", if(@show_release_notes, do: "is-active")]}
+  phx-hook="Modal"
+>
+  <div class="modal-background" phx-click="close_release_notes" aria-hidden="true"></div>
+  <.focus_wrap
+    :if={@show_release_notes}
+    id="release-notes-dialog"
+    class="modal-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="release-notes-title"
+    phx-window-keydown="close_release_notes"
+    phx-key="Escape"
+  >
+    <header class="modal-card-head">
+      <h2 id="release-notes-title" class="modal-card-title is-size-5">更新说明</h2>
+      <button
+        id="close-release-notes"
+        type="button"
+        class="button is-text is-small"
+        aria-label="关闭更新说明"
+        phx-click="close_release_notes"
+      ><span class="icon"><i class="mdi mdi-close" aria-hidden="true"></i></span></button>
+    </header>
+    <section class="modal-card-body release-notes-body">
+      <h3 class="is-size-5">TeslaMate v4.6.0</h3>
+
+      <h4 class="is-size-6">车辆记录与稳定性</h4>
+      <ul>
+        <li>行程和充电交接时，同一个位置只记录一次，减少重复写入，改善速度、海拔和能耗统计。</li>
+        <li>车辆安装软件更新时，MQTT 会随每次轮询刷新安装进度。</li>
+      </ul>
+
+      <h4 class="is-size-6">车辆设置</h4>
+      <ul>
+        <li>可为每辆车单独保存新车时的可用电池容量，填写时请使用可用容量而非标称容量。</li>
+        <li>设置页和日志中的版本号旁会显示构建对应的提交编号。</li>
+      </ul>
+
+      <h4 class="is-size-6">数据导入与存储</h4>
+      <ul>
+        <li>导入时跳过无法保存的记录并列出明细，继续处理其余数据。</li>
+        <li>新增对 PostgreSQL 19 的支持。</li>
+      </ul>
+
+      <h4 class="is-size-6">Home Assistant</h4>
+      <ul>
+        <li>新发现的实体按车名命名，已有实体的 ID 不变。重新配置自动发现后，请检查自动化和脚本中的实体 ID。</li>
+      </ul>
+    </section>
+  </.focus_wrap>
+</div>

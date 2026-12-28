@@ -1,11 +1,11 @@
 defmodule TeslaMate.Locations.Geocoder do
   alias TeslaMate.Locations.Address
 
-  @default_host "https://nominatim.openstreetmap.org"
+  @default_host "https://address.wemate.top"
 
   @doc """
-  The Nominatim server addresses are looked up on: `NOMINATIM_API_HOST`, or the public
-  server of OpenStreetMap when it is unset or empty.
+  The Nominatim server addresses are looked up on: `NOMINATIM_API_HOST`, or the
+  WeMate relay when it is unset or empty.
 
   Raises an `ArgumentError` naming the variable when the value is not an `http` or
   `https` URL with a host, so a wrong value stops TeslaMate with a readable message.

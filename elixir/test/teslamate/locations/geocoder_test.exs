@@ -11,7 +11,7 @@ defmodule TeslaMate.Locations.GeocoderTest do
     :ok
   end
 
-  defp geocoder_mock(lat, lon, body, host \\ "https://nominatim.openstreetmap.org") do
+  defp geocoder_mock(lat, lon, body, host \\ "https://address.wemate.top") do
     {Tesla.Adapter.Finch, [],
      call: fn %Tesla.Env{} = env, _opts ->
        assert env.url == host <> "/reverse"
@@ -74,11 +74,11 @@ defmodule TeslaMate.Locations.GeocoderTest do
   end
 
   describe "host/0" do
-    test "unset or empty is the public server" do
-      assert Geocoder.host() == "https://nominatim.openstreetmap.org"
+    test "unset or empty is the default relay" do
+      assert Geocoder.host() == "https://address.wemate.top"
 
       System.put_env("NOMINATIM_API_HOST", "  ")
-      assert Geocoder.host() == "https://nominatim.openstreetmap.org"
+      assert Geocoder.host() == "https://address.wemate.top"
     end
 
     test "a trailing slash is dropped" do
@@ -289,7 +289,7 @@ defmodule TeslaMate.Locations.GeocoderTest do
   test "returns a dummy address if the location cannot be geocoded" do
     with_mock Tesla.Adapter.Finch,
       call: fn %Tesla.Env{} = env, _opts ->
-        assert env.url == "https://nominatim.openstreetmap.org/reverse"
+        assert env.url == "https://address.wemate.top/reverse"
 
         assert env.query == [
                  format: :jsonv2,
@@ -351,7 +351,7 @@ defmodule TeslaMate.Locations.GeocoderTest do
     with_mock Tesla.Adapter.Finch,
       call: fn
         %Tesla.Env{} = env, _opts ->
-          assert env.url == "https://nominatim.openstreetmap.org/reverse"
+          assert env.url == "https://address.wemate.top/reverse"
 
           assert env.query == [
                    format: :jsonv2,
